@@ -1,0 +1,131 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/HSB613/Chemistry_AI/blob/practice/%ED%8C%8C%EC%9D%B4%EC%8D%AC%EC%9D%84%20%EC%9D%B4%EC%9A%A9%ED%95%9C%20%ED%99%94%ED%95%99%20%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "pip install rdkit"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "3d3gmSjo38Xb",
+        "outputId": "50277cfc-91c2-4f82-9d9f-4310d2b76d6e"
+      },
+      "execution_count": 2,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Collecting rdkit\n",
+            "  Downloading rdkit-2026.3.3-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.8 kB)\n",
+            "Requirement already satisfied: numpy in /usr/local/lib/python3.12/dist-packages (from rdkit) (2.0.2)\n",
+            "Requirement already satisfied: Pillow in /usr/local/lib/python3.12/dist-packages (from rdkit) (11.3.0)\n",
+            "Downloading rdkit-2026.3.3-cp312-cp312-manylinux_2_28_x86_64.whl (37.2 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m37.2/37.2 MB\u001b[0m \u001b[31m40.8 MB/s\u001b[0m eta \u001b[36m0:00:00\u001b[0m\n",
+            "\u001b[?25hInstalling collected packages: rdkit\n",
+            "Successfully installed rdkit-2026.3.3\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from rdkit import Chem\n",
+        "from rdkit.Chem import AllChem\n",
+        "from rdkit.Chem import MACCSkeys\n",
+        "from rdkit.Chem import rdMolDescriptors, rdchem\n",
+        "from rdkit.Avalon import pyAvalonTools as avalon"
+      ],
+      "metadata": {
+        "id": "LhNbuCpv4ozv"
+      },
+      "execution_count": 3,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "caffeine = Chem.MolFromSmiles('CN1C=NC2=C1C(=O)N(C(=O)N2C)C')\n",
+        "\n",
+        "morgan_fp = AllChem.GetMorganFingerprintAsBitVect(caffeine, radius=2, nBits=1024)\n",
+        "\n",
+        "ecfp6_fp = AllChem.GetMorganFingerprintAsBitVect(caffeine, radius=3, nBits=1024)\n",
+        "\n",
+        "maccs_fp = MACCSkeys.GenMACCSKeys(caffeine)\n",
+        "\n",
+        "mqn = rdMolDescriptors.MQNs_(caffeine)\n",
+        "\n",
+        "topo_fp = Chem.RDKFingerprint(caffeine)\n",
+        "\n",
+        "avalon_fp = avalon.GetAvalonCountFP(caffeine)\n",
+        "\n",
+        "pattern_fp = AllChem.LayeredFingerprint(caffeine)\n",
+        "\n",
+        "print(f\"Morgan Fingerprint: {morgan_fp.ToBitString()}\")\n",
+        "print(f\"ECFP6 Fingerprint: {ecfp6_fp.ToBitString()}\")\n",
+        "print(f\"MACCS keys: {maccs_fp.ToBitString()}\")\n",
+        "print(f\"Molecular Quantum Nubers: {mqn}\")\n",
+        "print(f\"Topological Fingerprint: {topo_fp}\")\n",
+        "print(f\"Avalon Count Fingerprint: {avalon_fp}\")\n",
+        "print(f\"Layered Fingerprint: {pattern_fp}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "h_2bKrsM4-BF",
+        "outputId": "4aa49cd1-9934-450f-a72d-27cbc5f69f66"
+      },
+      "execution_count": 4,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Morgan Fingerprint: 1000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000100000000000000000000000000000010000000000000001000000000000000000000000010000000000000000000001000000100000000000000100000000000000010000000000010000000000000000000000000000000000100000000000000000000000000000100000000001000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000010010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n",
+            "ECFP6 Fingerprint: 1000000000000000000000000000000001000000000000001000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000001001000000000000000000000000000000000000000000000100000000000000000000000000000010000000000000001000000000000000000000000010000100000000000000001000000100000000000000100000000000000010000000000010000000000000000000000000000000000100000000000000000000000010000100000000001010000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000001000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000100000000000000000000100000000000000000000010000000000000000000000000010010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n",
+            "MACCS keys: 00000000000000000000000000000000000001100000000000000000000000000100000000010101100101000100110111100100011000100100010011100101000000001100011110001110001010111111110\n",
+            "Molecular Quantum Nubers: [8, 0, 0, 0, 0, 0, 0, 0, 4, 2, 0, 14, 3, 2, 0, 5, 5, 0, 0, 8, 6, 0, 0, 0, 0, 5, 0, 0, 0, 2, 7, 0, 0, 0, 1, 1, 0, 0, 0, 0, 2, 1]\n",
+            "Topological Fingerprint: <rdkit.DataStructs.cDataStructs.ExplicitBitVect object at 0x7def495a0430>\n",
+            "Avalon Count Fingerprint: <rdkit.DataStructs.cDataStructs.UIntSparseIntVect object at 0x7def495a04a0>\n",
+            "Layered Fingerprint: <rdkit.DataStructs.cDataStructs.ExplicitBitVect object at 0x7def495a0510>\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "[04:02:49] DEPRECATION WARNING: please use MorganGenerator\n",
+            "[04:02:49] DEPRECATION WARNING: please use MorganGenerator\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "colab": {
+      "name": "Colab 시작하기",
+      "provenance": [],
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "display_name": "Python 3",
+      "name": "python3"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 0
+}
